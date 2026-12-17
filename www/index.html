@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>TV Lokal</title>
+<style>
+:root{
+  --bg:#0b1220; --card:#131c2f; --card2:#1a2540; --line:#243253;
+  --text:#e5edf8; --muted:#8ea0bb; --accent:#38bdf8; --accent-ink:#04202e;
+  --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:env(safe-area-inset-bottom)}
+[hidden]{display:none!important}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+header{position:sticky;top:0;z-index:20;background:rgba(11,18,32,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+.bar{display:flex;align-items:center;gap:8px;max-width:1100px;margin:0 auto}
+.brand{font-weight:700;font-size:18px;letter-spacing:.2px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.brand b{color:var(--accent)}
+.search{flex:1;min-width:0;position:relative}
+.search input{width:100%;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;outline:none}
+.search input:focus{border-color:var(--accent)}
+.iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.iconbtn:active{background:var(--card2)}
+
+main{max-width:1100px;margin:0 auto;padding:10px 12px 40px}
+
+/* player */
+.player{position:sticky;top:calc(57px + env(safe-area-inset-top));z-index:15;background:var(--bg);padding-bottom:8px}
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.stage iframe,.stage video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:16px;background:radial-gradient(circle at 50% 30%,#14213d,#0b1220)}
+.overlay p{margin:0;color:var(--muted);max-width:34ch;font-size:14px}
+.overlay h3{margin:0;font-size:16px}
+.overlay .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.spinner{width:30px;height:30px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.now{display:flex;align-items:center;gap:8px;margin-top:8px}
+.now .meta{flex:1;min-width:0}
+.now .meta strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now .meta span{font-size:13px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--text);font-size:14px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.danger{color:var(--bad)}
+.btn:active{filter:brightness(1.15)}
+.btn[hidden]{display:none}
+
+/* chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+
+/* list */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.card{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:104px}
+.card:active{background:var(--card2)}
+.card.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.logo{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff}
+.card .name{font-weight:600;line-height:1.2;padding-right:30px}
+.card .sub{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-top:auto}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.dot.ok{background:var(--ok)}
+.star{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:10px;border:0;background:transparent;display:grid;place-items:center;color:var(--muted)}
+.star[aria-pressed="true"]{color:var(--warn)}
+.star[aria-pressed="true"] .icon{fill:currentColor}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:30px 10px}
+
+/* dialogs */
+dialog{width:min(94vw,460px);border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--text);padding:0}
+dialog::backdrop{background:rgba(2,6,16,.7)}
+.dlg{padding:16px;display:flex;flex-direction:column;gap:12px}
+.dlg h2{margin:0;font-size:18px}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}
+label input,label textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);outline:none;font-size:16px}
+label input:focus,label textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:70px}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.hint a{color:var(--accent)}
+.status{font-size:13px;min-height:18px}
+.status.ok{color:var(--ok)} .status.bad{color:var(--bad)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.menu-list{display:flex;flex-direction:column;gap:8px}
+.menu-list .btn{justify-content:flex-start}
+.note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:0}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#e5edf8;color:#0b1220;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+
+/* tab & skor */
+.tabs{display:flex;gap:8px;padding:2px 0 10px}
+.tab{flex:1;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.tab[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.sc-bar{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.seg{display:flex;flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{flex:1;height:34px;border:0;border-radius:9px;background:transparent;font-size:13.5px;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.sc-search{width:100%;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;outline:none;margin-bottom:8px}
+.sc-search:focus{border-color:var(--accent)}
+.sc-status{font-size:12.5px;color:var(--muted);margin:0 0 8px;min-height:18px}
+.sc-status.warn{color:var(--warn)}
+.sc-msg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:10px;align-items:center}
+.sc-msg strong{color:var(--text)}
+.lg{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden}
+.lg>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:10px 10px 10px 12px;cursor:pointer;font-weight:600;font-size:14px}
+.lg>summary::-webkit-details-marker{display:none}
+.lg>summary .lname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg>summary .cnt{font-weight:400;color:var(--muted);font-size:12.5px}
+.lg>summary .chev{transition:transform .2s;color:var(--muted)}
+.lg[open]>summary .chev{transform:rotate(90deg)}
+.lg img.flag{width:20px;height:14px;object-fit:cover;border-radius:2px}
+.lg .lstar{width:34px;height:34px;border:0;background:transparent;border-radius:9px;display:grid;place-items:center;color:var(--muted)}
+.lg .lstar[aria-pressed="true"]{color:var(--warn)}
+.lg .lstar[aria-pressed="true"] .icon{fill:currentColor}
+.mt{display:grid;grid-template-columns:54px 1fr auto;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}
+.mt .st{font-size:12.5px;color:var(--muted);text-align:center}
+.mt .st.live{color:var(--bad);font-weight:700}
+.mt .st.warn{color:var(--warn)}
+.mt .tn{display:flex;align-items:center;gap:8px;min-width:0;line-height:1.7}
+.mt .tn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt .tn img{width:18px;height:18px;object-fit:contain;flex:none}
+.mt .gl{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums;font-weight:700;line-height:1.7;min-width:22px}
+.mt .gl small{font-weight:400;color:var(--muted);font-size:11px}
+@media (min-width:860px){
+  .layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+  .player{top:calc(65px + env(safe-area-inset-top))}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="brand">
+      <svg class="icon" viewBox="0 0 24 24" style="color:var(--accent)"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 3 4 4 4-4"/></svg>
+      <span>TV <b>Lokal</b></span>
+    </div>
+    <div class="search"><input id="q" type="search" placeholder="Cari channel..." autocomplete="off" aria-label="Cari channel"></div>
+    <button class="iconbtn" id="btnAdd" aria-label="Tambah channel"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="iconbtn" id="btnMenu" aria-label="Menu"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <nav class="tabs" aria-label="Bagian aplikasi">
+    <button class="tab" id="tabTv" type="button" aria-pressed="true">Siaran TV</button>
+    <button class="tab" id="tabSkor" type="button" aria-pressed="false">Skor Bola</button>
+  </nav>
+  <div class="layout">
+    <section class="player" id="playerSec" aria-label="Pemutar">
+      <div class="stage" id="stage">
+        <div class="overlay" id="idle">
+          <h3>Pilih channel untuk mulai menonton</h3>
+          <p>Ketuk salah satu channel di daftar. Channel yang belum punya sumber perlu diisi link live resminya dulu.</p>
+        </div>
+      </div>
+      <div class="now">
+        <div class="meta"><strong id="nowName">Belum ada channel dipilih</strong><span id="nowSub">&nbsp;</span></div>
+        <button class="iconbtn" id="btnFav" aria-label="Favorit" hidden><svg class="icon" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>
+        <button class="iconbtn" id="btnFull" aria-label="Layar penuh" hidden><svg class="icon" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
+        <button class="iconbtn" id="btnEdit" aria-label="Ubah channel" hidden><svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+      </div>
+    </section>
+
+    <section id="listSection" aria-label="Daftar channel">
+      <div class="chips" id="chips" role="group" aria-label="Kategori"></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section id="scoresSection" aria-label="Skor pertandingan" hidden>
+      <div class="sc-bar">
+        <div class="seg" id="scDays" role="group" aria-label="Pilih hari"></div>
+        <button class="iconbtn" id="btnScRefresh" aria-label="Segarkan skor"><svg class="icon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg></button>
+        <button class="iconbtn" id="btnScKey" aria-label="Pengaturan skor"><svg class="icon" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 8l3 3"/></svg></button>
+      </div>
+      <input class="sc-search" id="scQ" type="search" placeholder="Cari liga, negara, atau tim..." autocomplete="off" aria-label="Cari pertandingan">
+      <p class="sc-status" id="scStatus" aria-live="polite"></p>
+      <div id="scBody"></div>
+    </section>
+  </div>
+</main>
+
+<!-- Dialog tambah/ubah -->
+<dialog id="dlgEdit">
+  <form class="dlg" id="formEdit" method="dialog">
+    <h2 id="editTitle">Tambah channel</h2>
+    <label>Nama channel
+      <input id="fName" required maxlength="40" placeholder="mis. Kompas TV" autocomplete="off">
+    </label>
+    <label>Kategori
+      <input id="fCat" list="catList" maxlength="20" placeholder="Berita / Nasional / Daerah" autocomplete="off">
+      <datalist id="catList"></datalist>
+    </label>
+    <label>Link sumber live
+      <textarea id="fSrc" placeholder="Tempel link YouTube Live, ID channel (UC...), atau link .m3u8"></textarea>
+    </label>
+    <div class="status" id="srcStatus" aria-live="polite"></div>
+    <p class="hint" id="helpLine"></p>
+    <p class="hint">Format yang didukung: <b>YouTube</b> (watch?v=, youtu.be, /live/, /channel/UC...) dan <b>HLS</b> (.m3u8). Hanya pakai sumber yang memang disediakan resmi oleh pemilik siaran. Banyak stasiun swasta menayangkan siarannya lewat Vidio, RCTI+ atau Vision+, yang tidak bisa disematkan di sini.</p>
+    <div class="actions">
+      <button type="button" class="btn danger" id="btnDel" hidden>Hapus</button>
+      <button type="button" class="btn" id="btnCancel">Batal</button>
+      <button type="submit" class="btn primary">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Dialog menu -->
+<dialog id="dlgMenu">
+  <div class="dlg">
+    <h2>Menu</h2>
+    <div class="menu-list">
+      <button class="btn" id="mExport">Ekspor daftar channel (.json)</button>
+      <button class="btn" id="mImport">Impor daftar channel (.json)</button>
+      <button class="btn" id="mInstall" hidden>Pasang di layar utama</button>
+      <button class="btn danger" id="mReset">Kembalikan daftar bawaan</button>
+    </div>
+    <p class="note">Aplikasi ini hanya memutar sumber yang Anda masukkan dan tidak menyimpan atau menyalin siaran apa pun. Pastikan Anda berhak menonton dan memakai tiap sumber. Daftar channel tersimpan di perangkat ini saja.</p>
+    <div class="actions"><button class="btn primary" id="mClose">Tutup</button></div>
+    <input type="file" id="fileImport" accept="application/json,.json" hidden>
+  </div>
+</dialog>
+
+<!-- Dialog kunci API skor -->
+<dialog id="dlgKey">
+  <form class="dlg" id="formKey" method="dialog">
+    <h2>Pengaturan skor</h2>
+    <p class="hint">Skor diambil dari <b>API-Football</b> (api-sports.io), mencakup liga di seluruh dunia. Paket gratisnya dibatasi <b>100 permintaan per hari</b>, jadi data disimpan sementara di perangkat dan tidak diambil ulang terus-menerus.</p>
+    <label>Kunci API
+      <input id="fKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tempel kunci API Anda">
+    </label>
+    <p class="hint">Belum punya? Daftar gratis di <a href="https://dashboard.api-football.com/register" target="_blank" rel="noopener">dashboard.api-football.com</a>, lalu salin kunci dari halaman akun. Kunci hanya disimpan di perangkat ini dan hanya dikirim ke server api-sports.io.</p>
+    <label style="flex-direction:row;align-items:center;gap:10px;color:var(--text)">
+      <input id="fAutoSc" type="checkbox" style="width:20px;height:20px"> Segarkan otomatis tiap 3 menit di tab Live
+    </label>
+    <p class="hint">Hati-hati: penyegaran otomatis memakai kuota harian lebih cepat.</p>
+    <div class="status" id="keyStatus" aria-live="polite"></div>
+    <div class="actions">
+      <button type="button" class="btn danger" id="btnKeyDel">Hapus kunci</button>
+      <button type="button" class="btn" id="btnKeyCancel">Batal</button>
+      <button type="submit" class="btn primary">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="hls.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ---------- Data bawaan ---------- */
+const DEFAULTS = [
+  {id:'demo-hls', name:'Stream Uji (HLS)', cat:'Demo', source:'https://test-streams.mux.dev/x36xhzz/x3zvhz.m3u8', note:'Stream uji publik untuk mencoba pemutar'},
+  {id:'tvri',     name:'TVRI',          cat:'Nasional', source:'', search:'TVRI Nasional live streaming'},
+  {id:'kompastv', name:'Kompas TV',     cat:'Berita',   source:'', handle:'kompastv'},
+  {id:'metrotv',  name:'Metro TV',      cat:'Berita',   source:'', handle:'metrotvnews'},
+  {id:'tvone',    name:'tvOne',         cat:'Berita',   source:'', handle:'tvonenews'},
+  {id:'inews',    name:'iNews',         cat:'Berita',   source:'', search:'Official iNews live streaming'},
+  {id:'cnnid',    name:'CNN Indonesia', cat:'Berita',   source:'', search:'CNN Indonesia live streaming'},
+  {id:'bsatu',    name:'BeritaSatu',    cat:'Berita',   source:'', search:'BeritaSatu live streaming'},
+  {id:'cnbcid',   name:'CNBC Indonesia',cat:'Berita',   source:'', search:'CNBC Indonesia live streaming'},
+  {id:'rcti',     name:'RCTI',          cat:'Hiburan',  source:'', search:'RCTI live streaming'},
+  {id:'sctv',     name:'SCTV',          cat:'Hiburan',  source:'', search:'SCTV live streaming'},
+  {id:'indosiar', name:'Indosiar',      cat:'Hiburan',  source:'', search:'Indosiar live streaming'},
+  {id:'transtv',  name:'Trans TV',      cat:'Hiburan',  source:'', search:'Trans TV live streaming'},
+  {id:'trans7',   name:'Trans7',        cat:'Hiburan',  source:'', search:'Trans7 live streaming'},
+  {id:'nettv',    name:'NET.',          cat:'Hiburan',  source:'', search:'NET TV live streaming'},
+  {id:'mnctv',    name:'MNCTV',         cat:'Hiburan',  source:'', search:'MNCTV live streaming'},
+  {id:'gtv',      name:'GTV',           cat:'Hiburan',  source:'', search:'GTV live streaming'},
+  {id:'antv',     name:'ANTV',          cat:'Hiburan',  source:'', search:'ANTV live streaming'},
+  {id:'rtv',      name:'RTV',           cat:'Hiburan',  source:'', search:'RTV live streaming'},
+  {id:'moji',     name:'Moji',          cat:'Hiburan',  source:'', search:'Moji TV live streaming'},
+  {id:'tvrisport',name:'TVRI Sport',    cat:'Sepak Bola', source:'', search:'TVRI Sport live streaming'},
+  {id:'liga1',    name:'Liga 1 Indonesia', cat:'Sepak Bola', source:'', search:'Liga 1 Indonesia live streaming resmi'},
+  {id:'timnas',   name:'Timnas Indonesia', cat:'Sepak Bola', source:'', search:'Timnas Indonesia live streaming resmi'},
+  {id:'mola',     name:'Mola',          cat:'Sepak Bola', source:'', site:'https://mola.tv/'},
+  {id:'vidiobola',name:'Vidio (Bola)',  cat:'Sepak Bola', source:'', site:'https://www.vidio.com/'}
+];
+const SEED = 3; // naikkan angka ini setiap menambah channel bawaan baru
+const KEY = 'tvlokal.v1';
+
+/* ---------- State ---------- */
+let state = load();
+let filterCat = 'Semua';
+let query = '';
+let currentId = null;
+let hls = null;
+let editingId = null;
+let deferredInstall = null;
+
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s && Array.isArray(s.channels)){
+        const st = {channels:s.channels, favs:Array.isArray(s.favs)?s.favs:[], last:s.last||null, seed:s.seed||1};
+        if(st.seed < SEED){
+          DEFAULTS.forEach(d=>{ if(!st.channels.some(c=>c.id===d.id)) st.channels.push(clone(d)); });
+          st.seed = SEED;
+          try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){}
+        }
+        return st;
+      }
+    }
+  }catch(e){}
+  return {channels:clone(DEFAULTS), favs:[], last:null, seed:SEED};
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+
+/* ---------- Util ---------- */
+const $ = id => document.getElementById(id);
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+function colorFor(name){
+  let h = 0; for(const c of name) h = (h*31 + c.charCodeAt(0)) % 360;
+  return 'hsl('+h+' 55% 38%)';
+}
+function initials(name){
+  const w = name.trim().split(/\s+/);
+  return ((w[0]||'?')[0] + (w[1]?w[1][0]:'')).toUpperCase();
+}
+function uid(){ return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function byId(id){ return state.channels.find(c=>c.id===id); }
+
+/* ---------- Parsing sumber ---------- */
+function parseSource(input){
+  const s = (input||'').trim();
+  if(!s) return null;
+  if(/^UC[\w-]{22}$/.test(s)) return {type:'yt-channel', id:s};
+  let u;
+  try{ u = new URL(s); }catch(e){ return {type:'invalid', reason:'Link tidak dikenali.'}; }
+  if(!/^https?:$/.test(u.protocol)) return {type:'invalid', reason:'Hanya link http/https.'};
+  const host = u.hostname.replace(/^www\.|^m\./,'');
+  if(host==='youtu.be'){
+    const id = u.pathname.slice(1).split('/')[0];
+    return /^[\w-]{11}$/.test(id) ? {type:'yt-video', id} : {type:'invalid', reason:'ID video YouTube tidak valid.'};
+  }
+  if(host==='youtube.com' || host==='youtube-nocookie.com' || host==='music.youtube.com'){
+    const p = u.pathname;
+    const v = u.searchParams.get('v');
+    if(p==='/watch' && /^[\w-]{11}$/.test(v||'')) return {type:'yt-video', id:v};
+    let m = p.match(/^\/(?:live|embed|shorts)\/([\w-]{11})/);
+    if(m) return {type:'yt-video', id:m[1]};
+    m = p.match(/^\/channel\/(UC[\w-]{22})/);
+    if(m) return {type:'yt-channel', id:m[1]};
+    if(p.startsWith('/@') || p.startsWith('/c/') || p.startsWith('/user/'))
+      return {type:'invalid', reason:'Link @nama tidak bisa disematkan. Buka halaman live-nya, lalu salin link videonya (watch?v=...).'};
+    return {type:'invalid', reason:'Link YouTube ini tidak berisi video atau channel yang bisa diputar.'};
+  }
+  if(/\.m3u8(\?|#|$)/i.test(u.pathname + u.search)) return {type:'hls', url:s};
+  return {type:'invalid', reason:'Format belum didukung. Pakai link YouTube atau .m3u8.'};
+}
+function describeSource(src){
+  if(!src) return {ok:false, text:'Belum ada sumber'};
+  if(src.type==='invalid') return {ok:false, text:src.reason};
+  if(src.type==='yt-video') return {ok:true, text:'Terdeteksi: video/live YouTube'};
+  if(src.type==='yt-channel') return {ok:true, text:'Terdeteksi: live channel YouTube'};
+  return {ok:true, text:'Terdeteksi: stream HLS (.m3u8)'};
+}
+function liveHelpUrl(ch){
+  if(ch.site) return ch.site;
+  if(ch.handle) return 'https://www.youtube.com/@' + encodeURIComponent(ch.handle) + '/live';
+  const q = ch.search || (ch.name + ' live streaming');
+  return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q) + '&sp=EgJAAQ%253D%253D';
+}
+function externalUrl(ch, src){
+  if(src && src.type==='yt-video') return 'https://www.youtube.com/watch?v=' + src.id;
+  if(src && src.type==='yt-channel') return 'https://www.youtube.com/channel/' + src.id + '/live';
+  if(src && src.type==='hls') return src.url;
+  return liveHelpUrl(ch);
+}
+
+/* ---------- Render daftar ---------- */
+function categories(){
+  const set = new Set(state.channels.map(c=>c.cat).filter(Boolean));
+  return ['Semua','Favorit',...Array.from(set)];
+}
+function renderChips(){
+  const box = $('chips'); box.textContent = '';
+  const cats = categories();
+  if(!cats.includes(filterCat)) filterCat = 'Semua';
+  cats.forEach(c=>{
+    const b = document.createElement('button');
+    b.className = 'chip'; b.type = 'button'; b.textContent = c;
+    b.setAttribute('aria-pressed', String(c===filterCat));
+    b.onclick = ()=>{ filterCat = c; renderChips(); renderGrid(); };
+    box.appendChild(b);
+  });
+  const dl = $('catList'); dl.textContent = '';
+  categories().slice(2).forEach(c=>{ const o = document.createElement('option'); o.value = c; dl.appendChild(o); });
+}
+function renderGrid(){
+  const grid = $('grid'); grid.textContent = '';
+  const q = query.trim().toLowerCase();
+  const list = state.channels.filter(c=>{
+    if(filterCat==='Favorit' && !state.favs.includes(c.id)) return false;
+    if(filterCat!=='Semua' && filterCat!=='Favorit' && c.cat!==filterCat) return false;
+    if(q && !(c.name.toLowerCase().includes(q) || (c.cat||'').toLowerCase().includes(q))) return false;
+    return true;
+  }).sort((a,b)=> (state.favs.includes(b.id)-state.favs.includes(a.id)));
+  if(!list.length){
+    const e = document.createElement('div'); e.className = 'empty';
+    e.textContent = filterCat==='Favorit' ? 'Belum ada favorit. Ketuk bintang pada channel.' : 'Tidak ada channel yang cocok.';
+    grid.appendChild(e); return;
+  }
+  list.forEach(ch=>{
+    const src = parseSource(ch.source);
+    const ok = src && src.type!=='invalid';
+    const card = document.createElement('div');
+    card.className = 'card' + (ch.id===currentId ? ' active' : '');
+    card.setAttribute('role','button'); card.tabIndex = 0;
+    card.setAttribute('aria-label', ch.name);
+
+    const logo = document.createElement('div'); logo.className = 'logo';
+    logo.style.background = colorFor(ch.name); logo.textContent = initials(ch.name);
+    const name = document.createElement('div'); name.className = 'name'; name.textContent = ch.name;
+    const sub = document.createElement('div'); sub.className = 'sub';
+    const dot = document.createElement('span'); dot.className = 'dot' + (ok?' ok':'');
+    const st = document.createElement('span'); st.textContent = (ch.cat||'Lainnya') + ' · ' + (ok ? 'siap' : 'isi sumber');
+    sub.append(dot, st);
+
+    const star = document.createElement('button');
+    star.className = 'star'; star.type = 'button';
+    star.setAttribute('aria-label','Favorit ' + ch.name);
+    star.setAttribute('aria-pressed', String(state.favs.includes(ch.id)));
+    star.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+    star.onclick = e=>{ e.stopPropagation(); toggleFav(ch.id); };
+
+    card.append(logo, name, sub, star);
+    card.onclick = ()=>play(ch.id);
+    card.onkeydown = e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); play(ch.id); } };
+    grid.appendChild(card);
+  });
+}
+function toggleFav(id){
+  const i = state.favs.indexOf(id);
+  if(i>=0) state.favs.splice(i,1); else state.favs.push(id);
+  save(); renderGrid(); updateNowBar();
+}
+
+/* ---------- Pemutar ---------- */
+function teardown(){
+  if(hls){ try{ hls.destroy(); }catch(e){} hls = null; }
+  const stage = $('stage');
+  stage.querySelectorAll('iframe,video').forEach(n=>{
+    if(n.tagName==='VIDEO'){ try{ n.pause(); n.removeAttribute('src'); n.load(); }catch(e){} }
+    n.remove();
+  });
+  stage.querySelectorAll('.overlay').forEach(n=>n.remove());
+}
+function overlay(html){
+  const d = document.createElement('div'); d.className = 'overlay';
+  if(typeof html === 'string') d.innerHTML = html; else d.appendChild(html);
+  $('stage').appendChild(d); return d;
+}
+function btn(label, cls, fn, href){
+  const b = document.createElement(href ? 'a' : 'button');
+  b.className = 'btn' + (cls ? ' '+cls : ''); b.textContent = label;
+  if(href){ b.href = href; b.target = '_blank'; b.rel = 'noopener'; } else { b.type = 'button'; b.onclick = fn; }
+  return b;
+}
+function message(title, text, buttons){
+  teardown();
+  const wrap = document.createElement('div'); wrap.style.cssText = 'display:contents';
+  const h = document.createElement('h3'); h.textContent = title;
+  const p = document.createElement('p'); p.textContent = text;
+  const row = document.createElement('div'); row.className = 'row';
+  (buttons||[]).forEach(b=>row.appendChild(b));
+  wrap.append(h, p, row);
+  overlay(wrap);
+}
+function loading(){
+  teardown(); overlay('<div class="spinner" aria-label="Memuat"></div><p>Memuat siaran...</p>');
+}
+
+function play(id){
+  const ch = byId(id); if(!ch) return;
+  currentId = id; state.last = id; save();
+  renderGrid(); updateNowBar();
+  window.scrollTo({top:0, behavior:'smooth'});
+  const src = parseSource(ch.source);
+
+  if(!src){
+    message('Sumber belum diisi', 'Buka halaman live resmi ' + ch.name + ', salin link videonya, lalu tempel di sini.', [
+      btn('Buka halaman live resmi', '', null, liveHelpUrl(ch)),
+      btn('Tempel link sumber', 'primary', ()=>openEdit(ch.id))
+    ]);
+    return;
+  }
+  if(src.type==='invalid'){
+    message('Sumber tidak valid', src.reason, [btn('Perbaiki sumber', 'primary', ()=>openEdit(ch.id))]);
+    return;
+  }
+  loading();
+  if(src.type==='yt-video' || src.type==='yt-channel'){
+    const f = document.createElement('iframe');
+    const base = src.type==='yt-video'
+      ? 'https://www.youtube.com/embed/' + src.id + '?'
+      : 'https://www.youtube.com/embed/live_stream?channel=' + src.id + '&';
+    f.src = base + 'autoplay=1&playsinline=1&rel=0&modestbranding=1';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.setAttribute('allowfullscreen','');
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.title = ch.name;
+    f.onload = ()=>{ $('stage').querySelectorAll('.overlay').forEach(n=>n.remove()); };
+    $('stage').appendChild(f);
+    return;
+  }
+  playHls(ch, src.url);
+}
+
+function playHls(ch, url){
+  const v = document.createElement('video');
+  v.controls = true; v.autoplay = true; v.playsInline = true;
+  v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
+  $('stage').appendChild(v);
+  const fail = why=>{
+    message('Siaran tidak bisa diputar', why, [
+      btn('Coba lagi', '', ()=>play(ch.id)),
+      btn('Ubah sumber', 'primary', ()=>openEdit(ch.id))
+    ]);
+  };
+  const guard = setTimeout(()=>{
+    if(v.isConnected && v.readyState < 2) fail('Siaran tidak merespons setelah 20 detik. Link mungkin sudah mati atau koneksi lambat.');
+  }, 20000);
+  const ready = ()=>{ clearTimeout(guard); $('stage').querySelectorAll('.overlay').forEach(n=>n.remove()); };
+  v.addEventListener('playing', ready);
+  v.addEventListener('loadeddata', ready);
+
+  if(window.Hls && Hls.isSupported()){
+    hls = new Hls({lowLatencyMode:true, backBufferLength:30});
+    let netRetry = 0, mediaRetry = 0;
+    hls.on(Hls.Events.MANIFEST_PARSED, ()=>{ v.play().catch(()=>{}); });
+    hls.on(Hls.Events.ERROR, (_, d)=>{
+      if(!d.fatal) return;
+      if(d.type===Hls.ErrorTypes.NETWORK_ERROR && netRetry++ < 2){ hls.startLoad(); return; }
+      if(d.type===Hls.ErrorTypes.MEDIA_ERROR && mediaRetry++ < 2){ hls.recoverMediaError(); return; }
+      const why = d.type===Hls.ErrorTypes.NETWORK_ERROR
+        ? 'Server stream tidak bisa dihubungi. Link mungkin sudah mati, atau server tidak mengizinkan akses dari aplikasi ini (CORS).'
+        : 'Format video tidak bisa diputar di perangkat ini.';
+      fail(why);
+    });
+    hls.loadSource(url); hls.attachMedia(v);
+  }else if(v.canPlayType('application/vnd.apple.mpegurl')){
+    v.src = url; v.play().catch(()=>{});
+    v.addEventListener('error', ()=>fail('Stream tidak bisa diputar. Link mungkin sudah mati.'), {once:true});
+  }else{
+    fail('Perangkat ini belum mendukung pemutaran HLS.');
+  }
+}
+
+function updateNowBar(){
+  const ch = byId(currentId);
+  const has = !!ch;
+  ['btnFav','btnFull','btnEdit'].forEach(id=>{ $(id).hidden = !has; });
+  if(!ch){ $('nowName').textContent = 'Belum ada channel dipilih'; $('nowSub').innerHTML = '&nbsp;'; return; }
+  $('nowName').textContent = ch.name;
+  const src = parseSource(ch.source);
+  const label = !src ? 'Sumber belum diisi' : src.type==='invalid' ? 'Sumber tidak valid'
+    : src.type==='hls' ? 'HLS' : 'YouTube';
+  $('nowSub').textContent = (ch.cat||'Lainnya') + ' · ' + label;
+  $('btnFav').setAttribute('aria-pressed', String(state.favs.includes(ch.id)));
+  $('btnFav').style.color = state.favs.includes(ch.id) ? 'var(--warn)' : '';
+}
+
+$('btnFav').onclick = ()=>{ if(currentId) toggleFav(currentId); };
+$('btnEdit').onclick = ()=>{ if(currentId) openEdit(currentId); };
+$('btnFull').onclick = ()=>{
+  const s = $('stage');
+  const req = s.requestFullscreen || s.webkitRequestFullscreen;
+  if(req){ try{ req.call(s); }catch(e){} }
+  else{ const v = s.querySelector('video'); if(v && v.webkitEnterFullscreen) v.webkitEnterFullscreen(); }
+};
+
+/* ---------- Dialog tambah/ubah ---------- */
+const dlgEdit = $('dlgEdit');
+function refreshSrcStatus(){
+  const d = describeSource(parseSource($('fSrc').value));
+  const el = $('srcStatus');
+  el.textContent = $('fSrc').value.trim() ? d.text : '';
+  el.className = 'status ' + (d.ok ? 'ok' : ($('fSrc').value.trim() ? 'bad' : ''));
+}
+function openEdit(id){
+  editingId = id || null;
+  const ch = id ? byId(id) : null;
+  $('editTitle').textContent = ch ? 'Ubah channel' : 'Tambah channel';
+  $('fName').value = ch ? ch.name : '';
+  $('fCat').value = ch ? (ch.cat||'') : '';
+  $('fSrc').value = ch ? (ch.source||'') : '';
+  $('btnDel').hidden = !ch;
+  const help = $('helpLine'); help.textContent = '';
+  if(ch){
+    const a = document.createElement('a'); a.href = liveHelpUrl(ch); a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = 'Cari halaman live resmi ' + ch.name;
+    help.append('Butuh link? ', a, '. Salin link videonya, lalu tempel di atas.');
+  }
+  refreshSrcStatus();
+  if(!dlgEdit.open) dlgEdit.showModal();
+}
+$('fSrc').addEventListener('input', refreshSrcStatus);
+$('btnAdd').onclick = ()=>openEdit(null);
+$('btnCancel').onclick = ()=>dlgEdit.close();
+$('btnDel').onclick = ()=>{
+  const ch = byId(editingId); if(!ch) return;
+  if(!confirm('Hapus channel "' + ch.name + '"?')) return;
+  state.channels = state.channels.filter(c=>c.id!==ch.id);
+  state.favs = state.favs.filter(f=>f!==ch.id);
+  if(currentId===ch.id){ currentId = null; teardown(); resetStage(); }
+  save(); dlgEdit.close(); renderChips(); renderGrid(); updateNowBar(); toast('Channel dihapus');
+};
+$('formEdit').addEventListener('submit', e=>{
+  e.preventDefault();
+  const name = $('fName').value.trim();
+  const cat = $('fCat').value.trim() || 'Lainnya';
+  const source = $('fSrc').value.trim();
+  if(!name){ $('fName').focus(); return; }
+  const parsed = parseSource(source);
+  if(source && parsed && parsed.type==='invalid'){ toast(parsed.reason); return; }
+  let id = editingId;
+  if(id){
+    const ch = byId(id); ch.name = name; ch.cat = cat; ch.source = source;
+  }else{
+    id = uid(); state.channels.push({id, name, cat, source});
+  }
+  save(); dlgEdit.close(); renderChips(); renderGrid();
+  toast(source ? 'Tersimpan' : 'Tersimpan (sumber belum diisi)');
+  if(source) play(id); else updateNowBar();
+});
+
+function resetStage(){
+  updatePlayerVis();
+  teardown();
+  overlay('<h3>Pilih channel untuk mulai menonton</h3><p>Ketuk salah satu channel di daftar.</p>');
+}
+
+/* ---------- Menu ---------- */
+const dlgMenu = $('dlgMenu');
+$('btnMenu').onclick = ()=>dlgMenu.showModal();
+$('mClose').onclick = ()=>dlgMenu.close();
+$('mExport').onclick = ()=>{
+  const data = JSON.stringify({version:1, channels:state.channels, favs:state.favs}, null, 2);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], {type:'application/json'}));
+  a.download = 'tv-lokal-channels.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  toast('Daftar diekspor');
+};
+$('mImport').onclick = ()=>$('fileImport').click();
+$('fileImport').onchange = e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const d = JSON.parse(r.result);
+      if(!d || !Array.isArray(d.channels)) throw new Error('bad');
+      const chs = d.channels.filter(c=>c && typeof c.name==='string').map(c=>({
+        id: typeof c.id==='string' && c.id ? c.id : uid(),
+        name: String(c.name).slice(0,40), cat: String(c.cat||'Lainnya').slice(0,20),
+        source: typeof c.source==='string' ? c.source : '',
+        handle: typeof c.handle==='string' ? c.handle : undefined,
+        search: typeof c.search==='string' ? c.search : undefined,
+        site: typeof c.site==='string' && /^https:\/\//.test(c.site) ? c.site : undefined
+      }));
+      if(!chs.length) throw new Error('empty');
+      state.channels = chs;
+      state.favs = Array.isArray(d.favs) ? d.favs.filter(x=>chs.some(c=>c.id===x)) : [];
+      currentId = null; save(); resetStage(); renderChips(); renderGrid(); updateNowBar();
+      dlgMenu.close(); toast(chs.length + ' channel diimpor');
+    }catch(err){ toast('Berkas tidak valid'); }
+    e.target.value = '';
+  };
+  r.readAsText(f);
+};
+$('mReset').onclick = ()=>{
+  if(!confirm('Kembalikan ke daftar bawaan? Sumber yang sudah Anda isi akan hilang.')) return;
+  state = {channels:clone(DEFAULTS), favs:[], last:null, seed:SEED}; currentId = null;
+  save(); resetStage(); renderChips(); renderGrid(); updateNowBar(); dlgMenu.close(); toast('Daftar dikembalikan');
+};
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredInstall = e; $('mInstall').hidden = false; });
+$('mInstall').onclick = async ()=>{
+  if(!deferredInstall) return;
+  deferredInstall.prompt(); await deferredInstall.userChoice.catch(()=>{});
+  deferredInstall = null; $('mInstall').hidden = true; dlgMenu.close();
+};
+
+$('q').addEventListener('input', e=>{ query = e.target.value; renderGrid(); });
+[dlgEdit, dlgMenu].forEach(d=>d.addEventListener('click', e=>{ if(e.target===d) d.close(); }));
+
+/* ---------- Skor pertandingan ---------- */
+const SC_KEY = 'tvlokal.scores', SC_CACHE = 'tvlokal.scores.cache';
+const API_BASE = 'https://v3.football.api-sports.io';
+const PRIORITY = [
+  ['world','champions league'],['world','europa league'],['world','conference league'],
+  ['world','world cup'],['world','euro championship'],
+  ['england','premier league'],['spain','la liga'],['italy','serie a'],
+  ['germany','bundesliga'],['france','ligue 1'],['indonesia','liga 1']
+];
+const DAY_TABS = [['live','Live'],['-1','Kemarin'],['0','Hari ini'],['1','Besok']];
+let view = 'tv', scData = null, scLoading = false, lastFetch = 0, scNote = '';
+let sc = loadSc();
+
+function pad(n){ return String(n).padStart(2,'0'); }
+function ymd(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function todayStr(){ return ymd(new Date()); }
+function dayStr(off){ const d = new Date(); d.setDate(d.getDate()+off); return ymd(d); }
+function loadSc(){
+  const base = {key:'', favLeagues:[], auto:false, day:'live', q:'', reqs:{d:todayStr(), n:0}};
+  try{
+    const s = JSON.parse(localStorage.getItem(SC_KEY) || '{}');
+    base.key = typeof s.key==='string' ? s.key : '';
+    base.favLeagues = Array.isArray(s.favLeagues) ? s.favLeagues.map(String) : [];
+    base.auto = !!s.auto;
+    if(s.reqs && s.reqs.d===todayStr()) base.reqs = {d:s.reqs.d, n:+s.reqs.n||0};
+  }catch(e){}
+  return base;
+}
+function saveSc(){
+  try{ localStorage.setItem(SC_KEY, JSON.stringify({key:sc.key, favLeagues:sc.favLeagues, auto:sc.auto, reqs:sc.reqs})); }catch(e){}
+}
+function readCache(){ try{ return JSON.parse(localStorage.getItem(SC_CACHE) || '{}') || {}; }catch(e){ return {}; } }
+function writeCache(c){
+  const keys = Object.keys(c).sort((a,b)=>c[b].t-c[a].t).slice(0,4);
+  const o = {}; keys.forEach(k=>{ o[k] = c[k]; });
+  try{ localStorage.setItem(SC_CACHE, JSON.stringify(o)); }
+  catch(e){ try{ localStorage.removeItem(SC_CACHE); }catch(_){} }
+}
+function compact(resp){
+  const out = [];
+  (resp || []).forEach(x=>{
+    try{
+      out.push({
+        id:x.fixture.id, d:x.fixture.date,
+        s:x.fixture.status && x.fixture.status.short, e:x.fixture.status && x.fixture.status.elapsed,
+        L:{id:x.league.id, n:x.league.name, c:x.league.country, f:x.league.flag, l:x.league.logo},
+        h:{n:x.teams.home.name, l:x.teams.home.logo}, a:{n:x.teams.away.name, l:x.teams.away.logo},
+        gh:x.goals ? x.goals.home : null, ga:x.goals ? x.goals.away : null,
+        ph:x.score && x.score.penalty ? x.score.penalty.home : null,
+        pa:x.score && x.score.penalty ? x.score.penalty.away : null
+      });
+    }catch(e){}
+  });
+  return out;
+}
+function apiErrors(data){
+  if(!data || !data.errors) return [];
+  const e = data.errors;
+  return (Array.isArray(e) ? e : Object.values(e)).map(String).filter(Boolean);
+}
+function leagueRank(L){
+  const c = (L.c||'').toLowerCase(), n = (L.n||'').toLowerCase();
+  if(/women|u\d\d|youth/.test(n)) return 999;
+  for(let i=0;i<PRIORITY.length;i++){
+    if(c===PRIORITY[i][0] && n.includes(PRIORITY[i][1])) return i;
+  }
+  return 999;
+}
+function statusInfo(m){
+  const st = m.s || '';
+  if(['1H','2H','ET','P','LIVE'].includes(st)) return {t:(m.e!=null ? m.e+"'" : 'LIVE'), cls:'live'};
+  if(st==='HT') return {t:'Jeda', cls:'live'};
+  if(st==='BT') return {t:'Jeda ET', cls:'live'};
+  if(st==='SUSP' || st==='INT') return {t:'Dihentikan', cls:'warn'};
+  if(st==='FT') return {t:'Selesai', cls:''};
+  if(st==='AET') return {t:'Selesai (PP)', cls:''};
+  if(st==='PEN') return {t:'Penalti', cls:''};
+  if(st==='PST') return {t:'Ditunda', cls:'warn'};
+  if(st==='CANC' || st==='ABD') return {t:'Batal', cls:'warn'};
+  if(st==='AWD' || st==='WO') return {t:'WO', cls:''};
+  if(st==='TBD') return {t:'TBD', cls:''};
+  const d = new Date(m.d);
+  return {t: isNaN(d) ? '-' : pad(d.getHours())+':'+pad(d.getMinutes()), cls:''};
+}
+function mk(tag, cls, text){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(text!=null) e.textContent = text;
+  return e;
+}
+function pic(src, cls){
+  if(!src || !/^https:\/\//.test(src)) return null;
+  const i = document.createElement('img');
+  i.src = src; i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer';
+  if(cls) i.className = cls;
+  i.onerror = ()=>{ i.style.visibility = 'hidden'; };
+  return i;
+}
+function setScStatus(text, warn){
+  const el = $('scStatus'); el.textContent = text || ''; el.className = 'sc-status' + (warn ? ' warn' : '');
+}
+
+function renderDayTabs(){
+  const box = $('scDays'); box.textContent = '';
+  DAY_TABS.forEach(([v,label])=>{
+    const b = mk('button', '', label); b.type = 'button';
+    b.setAttribute('aria-pressed', String(sc.day===v));
+    b.onclick = ()=>{ sc.day = v; renderDayTabs(); loadScores(false); };
+    box.appendChild(b);
+  });
+}
+function scMessage(title, text, btnLabel, fn){
+  const body = $('scBody'); body.textContent = '';
+  const d = mk('div', 'sc-msg');
+  d.appendChild(mk('strong', '', title));
+  if(text) d.appendChild(mk('span', '', text));
+  if(btnLabel){ const b = mk('button', 'btn primary', btnLabel); b.type = 'button'; b.onclick = fn; d.appendChild(b); }
+  body.appendChild(d);
+}
+
+async function apiGet(path){
+  const res = await fetch(API_BASE + path, {headers:{'x-apisports-key': sc.key}});
+  if(sc.reqs.d !== todayStr()) sc.reqs = {d:todayStr(), n:0};
+  sc.reqs.n++; saveSc();
+  let data = null;
+  try{ data = await res.json(); }catch(e){}
+  return {res, data, rem: res.headers.get('x-ratelimit-requests-remaining')};
+}
+
+async function loadScores(force){
+  if(!sc.key){
+    setScStatus('');
+    scMessage('Kunci API belum diisi', 'Untuk menampilkan skor liga di seluruh dunia, masukkan kunci API-Football (gratis, 100 permintaan per hari).', 'Masukkan kunci API', openKey);
+    return;
+  }
+  const isLive = sc.day === 'live';
+  const ck = isLive ? 'live' : dayStr(parseInt(sc.day, 10));
+  const cache = readCache(); const hit = cache[ck];
+  const ttl = isLive ? 90*1000 : 10*60*1000;
+  scNote = '';
+  if(hit && !force && Date.now()-hit.t < ttl){ scData = hit; renderScores(); return; }
+  if(force && Date.now()-lastFetch < 15000){
+    toast('Tunggu beberapa detik sebelum menyegarkan lagi');
+    if(hit){ scData = hit; renderScores(); }
+    return;
+  }
+  if(scLoading) return;
+  scLoading = true; lastFetch = Date.now();
+  $('btnScRefresh').disabled = true;
+  if(!hit) scMessage('Memuat skor...', '');
+  setScStatus('Memuat skor...');
+  try{
+    const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || '';
+    const path = isLive ? '/fixtures?live=all' : '/fixtures?date=' + ck + (tz ? '&timezone=' + encodeURIComponent(tz) : '');
+    let r = await apiGet(path);
+    let errs = apiErrors(r.data);
+    if(errs.length && !isLive && /timezone/i.test(errs.join(' '))){
+      r = await apiGet('/fixtures?date=' + ck); errs = apiErrors(r.data);
+    }
+    const joined = errs.join(' ');
+    if(r.res.status===401 || r.res.status===403 || /token|api.?key|application.?key|authent|invalid.*key|missing.*key/i.test(joined)){
+      throw new Error('Kunci API tidak valid. Periksa kunci di pengaturan.');
+    }
+    if(r.res.status===429 || /limit|quota|too many/i.test(joined)){
+      throw new Error('Kuota permintaan habis. Coba lagi nanti (kuota gratis dihitung per hari).');
+    }
+    if(errs.length) throw new Error(joined);
+    if(!r.res.ok || !r.data) throw new Error('Server skor menjawab dengan galat ' + r.res.status + '.');
+    const entry = {t:Date.now(), list:compact(r.data.response), rem:r.rem};
+    cache[ck] = entry; writeCache(cache);
+    scData = entry; renderScores();
+  }catch(err){
+    const msg = (err instanceof TypeError) ? 'Tidak bisa terhubung ke server skor. Periksa koneksi internet.' : err.message;
+    if(hit){ scData = hit; scNote = 'Menampilkan data tersimpan. ' + msg; renderScores(); }
+    else{ setScStatus(''); scMessage('Skor tidak bisa dimuat', msg, 'Coba lagi', ()=>loadScores(true)); }
+  }finally{
+    scLoading = false; $('btnScRefresh').disabled = false;
+  }
+}
+
+function renderScores(){
+  const body = $('scBody'); body.textContent = '';
+  const list = (scData && scData.list) || [];
+  const t = new Date(scData.t);
+  let st = 'Diperbarui ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + ' · ' + list.length + ' pertandingan · permintaan hari ini: ' + sc.reqs.n;
+  if(scData.rem != null && scData.rem !== '') st += ' · sisa kuota: ' + scData.rem;
+  if(scNote) st = scNote + ' ' + st;
+  setScStatus(st, !!scNote);
+
+  const q = sc.q.trim().toLowerCase();
+  const rows = list.filter(m=> !q ||
+    (m.h.n||'').toLowerCase().includes(q) || (m.a.n||'').toLowerCase().includes(q) ||
+    (m.L.n||'').toLowerCase().includes(q) || (m.L.c||'').toLowerCase().includes(q));
+  if(!rows.length){
+    scMessage(q ? 'Tidak ada yang cocok' : (sc.day==='live' ? 'Tidak ada pertandingan yang sedang berlangsung' : 'Tidak ada pertandingan pada hari ini'),
+      q ? 'Coba kata kunci lain.' : 'Coba pilih hari lain atau segarkan beberapa saat lagi.');
+    return;
+  }
+  const groups = new Map();
+  rows.forEach(m=>{
+    const k = String(m.L.id);
+    if(!groups.has(k)) groups.set(k, {L:m.L, items:[]});
+    groups.get(k).items.push(m);
+  });
+  const arr = Array.from(groups.values()).sort((a,b)=>{
+    const fa = sc.favLeagues.includes(String(a.L.id)) ? 0 : 1, fb = sc.favLeagues.includes(String(b.L.id)) ? 0 : 1;
+    if(fa !== fb) return fa - fb;
+    const ra = leagueRank(a.L), rb = leagueRank(b.L);
+    if(ra !== rb) return ra - rb;
+    return ((a.L.c||'')+(a.L.n||'')).localeCompare((b.L.c||'')+(b.L.n||''));
+  });
+  arr.forEach(g=>{
+    const isFav = sc.favLeagues.includes(String(g.L.id));
+    const det = mk('details', 'lg');
+    det.open = !!q || isFav || leagueRank(g.L) < 999 || sc.day === 'live' || arr.length <= 6;
+    const sum = mk('summary');
+    const flag = pic(g.L.f || g.L.l, 'flag'); if(flag) sum.appendChild(flag);
+    sum.appendChild(mk('span', 'lname', (g.L.c && g.L.c !== 'World' ? g.L.c + ' · ' : '') + g.L.n));
+    sum.appendChild(mk('span', 'cnt', String(g.items.length)));
+    const star = mk('button', 'lstar'); star.type = 'button';
+    star.setAttribute('aria-label', 'Favorit liga ' + g.L.n);
+    star.setAttribute('aria-pressed', String(isFav));
+    star.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+    star.onclick = e=>{
+      e.preventDefault(); e.stopPropagation();
+      const id = String(g.L.id), i = sc.favLeagues.indexOf(id);
+      if(i>=0) sc.favLeagues.splice(i,1); else sc.favLeagues.push(id);
+      saveSc(); renderScores();
+    };
+    sum.appendChild(star);
+    const chev = mk('span', 'chev', '›'); sum.appendChild(chev);
+    det.appendChild(sum);
+    g.items.sort((a,b)=> new Date(a.d) - new Date(b.d)).forEach(m=>{
+      const info = statusInfo(m);
+      const row = mk('div', 'mt');
+      row.appendChild(mk('div', 'st ' + info.cls, info.t));
+      const teams = mk('div');
+      [m.h, m.a].forEach(tm=>{
+        const line = mk('div', 'tn'); const im = pic(tm.l); if(im) line.appendChild(im);
+        line.appendChild(mk('span', '', tm.n)); teams.appendChild(line);
+      });
+      row.appendChild(teams);
+      const gl = mk('div', 'gl');
+      const started = !['NS','TBD','PST','CANC','ABD'].includes(m.s || '');
+      const sh = started && m.gh!=null ? String(m.gh) : '-', sa = started && m.ga!=null ? String(m.ga) : '-';
+      gl.appendChild(mk('span', '', sh)); gl.appendChild(mk('span', '', sa));
+      if(m.ph!=null && m.pa!=null) gl.appendChild(mk('small', '', 'pen ' + m.ph + '-' + m.pa));
+      row.appendChild(gl);
+      det.appendChild(row);
+    });
+    body.appendChild(det);
+  });
+}
+
+function updatePlayerVis(){
+  // di tab Skor, pemutar disembunyikan kalau belum ada channel yang dipilih
+  $('playerSec').hidden = (view === 'skor' && !currentId);
+}
+function setView(v){
+  view = v;
+  updatePlayerVis();
+  $('tabTv').setAttribute('aria-pressed', String(v==='tv'));
+  $('tabSkor').setAttribute('aria-pressed', String(v==='skor'));
+  $('listSection').hidden = v !== 'tv';
+  $('scoresSection').hidden = v !== 'skor';
+  if(v === 'skor'){ renderDayTabs(); loadScores(false); }
+}
+$('tabTv').onclick = ()=>setView('tv');
+$('tabSkor').onclick = ()=>setView('skor');
+$('btnScRefresh').onclick = ()=>loadScores(true);
+$('btnScKey').onclick = ()=>openKey();
+$('scQ').addEventListener('input', e=>{ sc.q = e.target.value; if(scData) renderScores(); });
+
+const dlgKey = $('dlgKey');
+function openKey(){
+  $('fKey').value = sc.key; $('fAutoSc').checked = sc.auto;
+  $('keyStatus').textContent = ''; $('keyStatus').className = 'status';
+  if(!dlgKey.open) dlgKey.showModal();
+}
+$('btnKeyCancel').onclick = ()=>dlgKey.close();
+$('btnKeyDel').onclick = ()=>{
+  sc.key = ''; sc.auto = false; saveSc();
+  try{ localStorage.removeItem(SC_CACHE); }catch(e){}
+  scData = null; dlgKey.close(); toast('Kunci dihapus');
+  if(view==='skor') loadScores(false);
+};
+$('formKey').addEventListener('submit', e=>{
+  e.preventDefault();
+  const k = $('fKey').value.trim();
+  if(!/^[\w-]{16,}$/.test(k)){
+    $('keyStatus').textContent = 'Kunci tampak tidak valid. Salin ulang dari halaman akun API-Football.';
+    $('keyStatus').className = 'status bad'; return;
+  }
+  const changed = k !== sc.key;
+  sc.key = k; sc.auto = $('fAutoSc').checked; saveSc();
+  if(changed){ try{ localStorage.removeItem(SC_CACHE); }catch(e2){} scData = null; }
+  dlgKey.close(); toast('Pengaturan skor disimpan');
+  if(view==='skor') loadScores(true);
+});
+dlgKey.addEventListener('click', e=>{ if(e.target===dlgKey) dlgKey.close(); });
+
+// penyegaran otomatis: hanya saat tab Skor + Live terbuka, layar aktif, dan diaktifkan pengguna
+setInterval(()=>{
+  if(sc.auto && view==='skor' && sc.day==='live' && sc.key && !document.hidden) loadScores(true);
+}, 180000);
+
+/* ---------- Mulai ---------- */
+renderChips(); renderGrid(); updateNowBar();
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.Capacitor){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+})();
+</script>
+</body>
+</html>

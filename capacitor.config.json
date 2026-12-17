@@ -1,0 +1,12 @@
+{
+  "appId": "id.tvlokal.app",
+  "appName": "TV Lokal",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "hostname": "tvlokal.app"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
