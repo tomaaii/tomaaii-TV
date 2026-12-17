@@ -40,8 +40,12 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Pasang Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Siapkan Android SDK (sudah terpasang di server GitHub)
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          # setujui lisensi dan pastikan platform yang dibutuhkan ada; kegagalan di sini tidak fatal
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" > /dev/null 2>&1 || true
 
       - name: Pasang dependensi
         run: npm install --no-audit --no-fund
